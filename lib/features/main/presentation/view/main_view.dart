@@ -1,3 +1,4 @@
+import 'package:elrasheedy_market/core/utils/category_navigation.dart';
 import 'package:elrasheedy_market/core/widgets/restaurant_background.dart';
 import 'package:flutter/services.dart';
 import 'package:elrasheedy_market/core/utils/app_imports.dart';
@@ -12,11 +13,29 @@ class MainView extends StatefulWidget {
 }
 
 class _MainViewState extends State<MainView> {
+  /// ترتيب صفحة المنيو (المنتجات) في الـ bottom bar
+  static const int _productsTabIndex = 1;
+
   @override
   void initState() {
     super.initState();
     context.read<FavoriteCubit>().getFavorites();
+    openCategoryRequest.addListener(_goToProducts);
   }
+
+  // لما حد يضغط على قسم في الرئيسية نحول على صفحة المنتجات
+  void _goToProducts() {
+    if (openCategoryRequest.value == null || !mounted) return;
+
+    context.read<MainCubit>().changeBottomNav(_productsTabIndex);
+  }
+
+  @override
+  void dispose() {
+    openCategoryRequest.removeListener(_goToProducts);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -77,9 +96,9 @@ class _MainViewState extends State<MainView> {
                   );
                 },
               ),
-              ),
+            ),
           ),
-          ),
+        ),
       ),
     );
   }

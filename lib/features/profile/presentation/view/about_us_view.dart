@@ -49,7 +49,7 @@ class _AboutUsViewState extends State<AboutUsView> {
                   AboutCard(
                     title: "رؤيتنا",
                     description:
-                        "أن نكون الوجهة الأولى لعشاق الكريبات والبيتزا والوجبات السريعة، مع تقديم تجربة مميزة وجودة لا تُنسى.",
+                    "أن نكون الوجهة الأولى لعشاق الأكل الشرقي والمشويات، من خلال تقديم أشهى الأطباق بأجود المكونات وأصالة الطعم الشرقي، لنمنح عملاءنا تجربة مميزة لا تُنسى.",
                     image: Assets.assets.images.sights.path,
                     icon: Icons.gps_fixed,
                   ),
@@ -57,7 +57,7 @@ class _AboutUsViewState extends State<AboutUsView> {
                   AboutCard(
                     title: "رسالتنا",
                     description:
-                        "تقديم طعام طازج وشهي باستخدام أفضل المكونات مع خدمة سريعة وتجربة ترضي جميع عملائنا.",
+                    "تقديم أشهى الأطباق الشرقية والمشويات الطازجة باستخدام أجود المكونات، مع الحفاظ على أصالة الطعم الشرقي وتوفير خدمة سريعة وتجربة مميزة ترضي جميع عملائنا.",
                     image: Assets.assets.images.message.path,
                     icon: Icons.remove_red_eye,
                   ),
@@ -210,10 +210,14 @@ class _AboutUsViewState extends State<AboutUsView> {
                     'الإصدار $version',
                     style: TextStyle(color: AppColor.textSecondary),
                   ),
-                  SizedBox(height: 8.h),
-                  Text(
-                    '© 2026 مشويات رشيدي - 𝗥𝗮𝘀𝗵𝗲𝗲𝗗𝘆 - جميع الحقوق محفوظة',
-                    style: TextStyle(color: AppColor.textSecondary),
+                  SizedBox(height: 15.h),
+                  Container(
+                    margin: EdgeInsets.symmetric(horizontal: 50.w),
+                    child: Text(
+                      '© 2026 مشويات رشيدي - 𝗥𝗮𝘀𝗵𝗲𝗲𝗗𝘆 - جميع الحقوق محفوظة',
+                      style: TextStyle(color: AppColor.textSecondary),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                   SizedBox(height: 20.h),
                 ],

@@ -1,3 +1,4 @@
+import 'package:elrasheedy_market/core/utils/category_navigation.dart';
 import 'package:elrasheedy_market/core/widgets/empty_widget.dart';
 import 'package:elrasheedy_market/features/product/presentation/widgets/product_size_widget.dart';
 import 'package:lottie/lottie.dart';
@@ -49,6 +50,8 @@ class _CategoryTabsState extends State<CategoryTabs>
   @override
   void initState() {
     super.initState();
+
+    openCategoryRequest.addListener(_scheduleOpenRequestedCategory);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -139,8 +142,51 @@ class _CategoryTabsState extends State<CategoryTabs>
     );
   }
 
+  /// بنستنى الـ frame يخلص علشان ما نغيرش التاب أثناء الـ build
+  void _scheduleOpenRequestedCategory() {
+    if (openCategoryRequest.value == null) {
+      return;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _openRequestedCategory();
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  void _openRequestedCategory() {
+    final name = openCategoryRequest.value;
+    final controller = _tabController;
+
+    if (!mounted || name == null || controller == null) {
+      return;
+    }
+
+    final categories = context.read<CategoryCubit>().categories;
+    final index = categories.indexWhere((category) => category.name == name);
+
+    // لو الأقسام لسه ما اتحملتش، الطلب بيفضل لحد الـ build الجاي
+    if (index == -1 || index >= controller.length) {
+      return;
+    }
+
+    openCategoryRequest.value = null;
+
+    if (controller.index == index) {
+      setState(() {
+        selectedCategoryIndex = index;
+      });
+      _filterProducts();
+      return;
+    }
+
+    // _onTabChanged هيتنادى لوحده ويفلتر المنتجات
+    controller.animateTo(index);
+  }
+
   @override
   void dispose() {
+    openCategoryRequest.removeListener(_scheduleOpenRequestedCategory);
     _tabController?.removeListener(_onTabChanged);
     _tabController?.dispose();
 
@@ -164,6 +210,7 @@ class _CategoryTabsState extends State<CategoryTabs>
         }
 
         _createTabController(categories);
+        _scheduleOpenRequestedCategory();
 
         return _buildContent(categories);
       },

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:elrasheedy_market/core/utils/category_navigation.dart';
 import 'package:elrasheedy_market/features/home/presentation/widgets/skeletonizer_category_item.dart';
 
 import '../../../../core/utils/app_imports.dart';
@@ -127,7 +128,8 @@ class _CategoriesListState extends State<CategoriesList> {
                             category.imageUrl,
                           ),
                           onTap: () {
-                            // TODO: افتح صفحة القسم (category.id)
+                            // يروح لصفحة المنتجات ويفتح على القسم ده
+                            openCategoryRequest.value = category.name;
                           },
                         ),
                       );

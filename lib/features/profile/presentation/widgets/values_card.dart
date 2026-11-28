@@ -48,26 +48,25 @@ class ValuesCard extends StatelessWidget {
               ValueItem(
                 icon: Icons.sentiment_satisfied_alt_outlined,
                 title: "الرضا",
-                subtitle: "راحة عملائنا هي اولويتنا",
+                subtitle: "سعادتك هدفنا",
               ),
               ValueItem(
-                icon: Icons.favorite_border,
-                title: "الصحة",
-                subtitle: "ندعم نمط\n حياة صحي",
+                icon: Icons.restaurant_menu_rounded,
+                title: "الأصالة",
+                subtitle: "طعم شرقي أصيل",
               ),
               ValueItem(
-                icon: Icons.shield_outlined,
+                icon: Icons.verified_outlined,
                 title: "الثقة",
-                subtitle: "نلتزم بالشفافية",
+                subtitle: "جودة تستحق ثقتك",
               ),
               ValueItem(
                 icon: Icons.eco_outlined,
                 title: "الجودة",
-                subtitle: "نختار الأفضل لك دائماً",
+                subtitle: "مكونات طازجة دائماً",
               ),
             ],
-          ),
-        ],
+          ),        ],
       ),
     );
   }

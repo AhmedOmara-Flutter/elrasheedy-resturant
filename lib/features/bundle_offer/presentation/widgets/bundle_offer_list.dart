@@ -7,39 +7,48 @@ import 'bundle_offer_card.dart';
 class BundleOfferList extends StatelessWidget {
   const BundleOfferList({super.key});
 
+  static double get _listHeight => 285.h;
+
+  Widget _buildList({
+    required int itemCount,
+    required Widget Function(int index) itemBuilder,
+  }) {
+    return SizedBox(
+      height: _listHeight,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(
+          horizontal: Constants.screenHorizontal,
+        ),
+        physics: const BouncingScrollPhysics(),
+        itemCount: itemCount,
+        separatorBuilder: (_, __) => SizedBox(width: 10.w),
+        itemBuilder: (_, index) => Align(
+          alignment: Alignment.topCenter,
+          child: itemBuilder(index),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<GetBundleOfferCubit, GetBundleOfferState>(
       builder: (context, state) {
         if (state is GetBundleOfferLoading) {
-          return SizedBox(
-            height: 270.h,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(
-                horizontal: Constants.screenHorizontal,
-              ),
-              physics: const BouncingScrollPhysics(),
-              itemCount: 4,
-              separatorBuilder: (context, index) => SizedBox(width: 10.w),
-              itemBuilder: (context, index) {
-                return const Column(
-                  children: [
-                    SkeletonizerBundleOfferCard(),
-                  ],
-                );
-              },
-            ),
+          return _buildList(
+            itemCount: 4,
+            itemBuilder: (_) => const SkeletonizerBundleOfferCard(),
           );
         }
 
         if (state is GetBundleOfferFailure) {
           return SizedBox(
-            height: 270.h,
+            height: _listHeight,
             child: Center(
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: Constants.screenHorizontal
+                  horizontal: Constants.screenHorizontal,
                 ),
                 child: Text(
                   state.errMessage,
@@ -55,32 +64,12 @@ class BundleOfferList extends StatelessWidget {
 
         if (state is GetBundleOfferSuccess) {
           final bundleOffers = state.bundleOffers;
+          if (bundleOffers.isEmpty) return const SizedBox.shrink();
 
-          if (bundleOffers.isEmpty) {
-            return const SizedBox.shrink();
-          }
-
-          return SizedBox(
-            height: 270.h,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(
-                horizontal: Constants.screenHorizontal,
-              ),
-              physics: const BouncingScrollPhysics(),
-              itemCount: bundleOffers.length,
-              separatorBuilder: (context, index) => SizedBox(width: 10.w),
-              itemBuilder: (context, index) {
-                final bundleOffer = bundleOffers[index];
-
-                return Column(
-                  children: [
-                    BundleOfferCard(
-                      bundleOffer: bundleOffer,
-                    ),
-                  ],
-                );
-              },
+          return _buildList(
+            itemCount: bundleOffers.length,
+            itemBuilder: (index) => BundleOfferCard(
+              bundleOffer: bundleOffers[index],
             ),
           );
         }

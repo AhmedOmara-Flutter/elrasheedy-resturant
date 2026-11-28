@@ -69,12 +69,7 @@ class _AnimatedSnackContent extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+                style: StyleManager.font14Weight600.copyWith(color: Colors.white))
             ),
           ],
         ),

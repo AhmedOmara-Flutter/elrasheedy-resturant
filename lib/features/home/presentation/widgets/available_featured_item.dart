@@ -66,15 +66,11 @@ class _AvailableFeaturedItemState extends State<AvailableFeaturedItem> {
                     gradient: const LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [
-                        AppColor.white,
-                        AppColor.cardLight,
-                        AppColor.background,
-                      ],
+                      colors: [AppColor.white, AppColor.cardLight],
                     ),
                     border: Border.all(
                       color: AppColor.divider.withOpacity(.25),
-                      width: 1,
+                      width: 1.2
                     ),
                     boxShadow: [
                       BoxShadow(

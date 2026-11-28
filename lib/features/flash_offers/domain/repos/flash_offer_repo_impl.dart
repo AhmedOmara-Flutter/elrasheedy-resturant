@@ -18,8 +18,7 @@ class FlashOfferRepoImpl implements FlashOfferRepo {
       );
 
   @override
-  Stream<Either<Failure, List<FlashOfferEntity>>>
-  getFlashOffers() async* {
+  Stream<Either<Failure, List<FlashOfferEntity>>> getFlashOffers() async* {
     try {
       await for (final data in _databaseServices.getStreamData(
         path: 'app_settings',
@@ -27,8 +26,10 @@ class FlashOfferRepoImpl implements FlashOfferRepo {
       )) {
         print('📡 FLASH OFFERS VERSION STREAM TRIGGERED');
 
+        // مفيش document للـ versions → مفيش عروض فلاش
         if (data == null) {
           print('⚠️ FLASH OFFERS VERSION DATA IS NULL');
+          yield const Right(<FlashOfferEntity>[]);
           continue;
         }
 
@@ -37,51 +38,36 @@ class FlashOfferRepoImpl implements FlashOfferRepo {
         final int? firebaseVersion =
         (versionData['flashOffersVersion'] as num?)?.toInt();
 
+        print('🔥 FIRESTORE FLASH OFFERS VERSION: $firebaseVersion');
         print(
-          '🔥 FIRESTORE FLASH OFFERS VERSION: $firebaseVersion',
+          '💾 LOCAL FLASH OFFERS CACHE VERSION: ${_flashOfferCache.version}',
         );
 
-        print(
-          '💾 LOCAL FLASH OFFERS CACHE VERSION: '
-              '${_flashOfferCache.version}',
-        );
-
+        // مفيش version → مفيش عروض فلاش
         if (firebaseVersion == null) {
           print('⚠️ FLASH OFFERS VERSION IS NULL');
+          yield const Right(<FlashOfferEntity>[]);
           continue;
         }
 
         if (_flashOfferCache.hasData &&
             _flashOfferCache.version == firebaseVersion) {
           print('🟢 FLASH OFFERS FROM CACHE');
-
-          print(
-            '📦 CACHED FLASH OFFERS COUNT: '
-                '${_flashOfferCache.flashOffers!.length}',
-          );
-
           yield Right(_flashOfferCache.flashOffers!);
           continue;
         }
 
         print('🟡 FLASH OFFERS CACHE MISS');
 
-        final flashOffers =
-        await (_flashOffersLoading ??= _loadFlashOffers(
+        final flashOffers = await (_flashOffersLoading ??= _loadFlashOffers(
           firebaseVersion,
         ));
 
-        print('✅ FLASH OFFERS LOADED');
-
-        print(
-          '📦 FLASH OFFERS COUNT: ${flashOffers.length}',
-        );
-
+        print('✅ FLASH OFFERS LOADED: ${flashOffers.length}');
         yield Right(flashOffers);
       }
     } catch (e) {
       print('❌ getFlashOffers error: $e');
-
       yield Left(
         ServerFailure(
           errMessage: e.toString().replaceAll('Exception: ', ''),
@@ -89,7 +75,6 @@ class FlashOfferRepoImpl implements FlashOfferRepo {
       );
     }
   }
-
   Future<List<FlashOfferEntity>> _loadFlashOffers(
       int version,
       ) async {

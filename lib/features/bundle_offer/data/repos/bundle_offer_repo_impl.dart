@@ -18,8 +18,7 @@ class BundleOfferRepoImpl implements BundleOfferRepo {
       );
 
   @override
-  Stream<Either<Failure, List<BundleOfferEntity>>>
-  getBundleOffers() async* {
+  Stream<Either<Failure, List<BundleOfferEntity>>> getBundleOffers() async* {
     try {
       await for (final data in _databaseServices.getStreamData(
         path: 'app_settings',
@@ -27,8 +26,10 @@ class BundleOfferRepoImpl implements BundleOfferRepo {
       )) {
         print('📡 BUNDLE OFFERS VERSION STREAM TRIGGERED');
 
+        // مفيش document للـ versions → مفيش عروض باقات
         if (data == null) {
           print('⚠️ BUNDLE OFFERS VERSION DATA IS NULL');
+          yield const Right(<BundleOfferEntity>[]);
           continue;
         }
 
@@ -37,48 +38,36 @@ class BundleOfferRepoImpl implements BundleOfferRepo {
         final int? firebaseVersion =
         (versionData['bundleOffersVersion'] as num?)?.toInt();
 
+        print('🔥 FIRESTORE BUNDLE OFFERS VERSION: $firebaseVersion');
         print(
-          '🔥 FIRESTORE BUNDLE OFFERS VERSION: $firebaseVersion',
-        );
-        print(
-          '💾 LOCAL BUNDLE OFFERS CACHE VERSION: '
-              '${_bundleOfferCache.version}',
+          '💾 LOCAL BUNDLE OFFERS CACHE VERSION: ${_bundleOfferCache.version}',
         );
 
+        // مفيش version → مفيش عروض باقات
         if (firebaseVersion == null) {
           print('⚠️ BUNDLE OFFERS VERSION IS NULL');
+          yield const Right(<BundleOfferEntity>[]);
           continue;
         }
 
         if (_bundleOfferCache.hasData &&
             _bundleOfferCache.version == firebaseVersion) {
           print('🟢 BUNDLE OFFERS FROM CACHE');
-          print(
-            '📦 CACHED BUNDLE OFFERS COUNT: '
-                '${_bundleOfferCache.bundleOffers!.length}',
-          );
-
           yield Right(_bundleOfferCache.bundleOffers!);
           continue;
         }
 
         print('🟡 BUNDLE OFFERS CACHE MISS');
 
-        final bundleOffers =
-        await (_bundleOffersLoading ??= _loadBundleOffers(
+        final bundleOffers = await (_bundleOffersLoading ??= _loadBundleOffers(
           firebaseVersion,
         ));
 
-        print('✅ BUNDLE OFFERS LOADED');
-        print(
-          '📦 BUNDLE OFFERS COUNT: ${bundleOffers.length}',
-        );
-
+        print('✅ BUNDLE OFFERS LOADED: ${bundleOffers.length}');
         yield Right(bundleOffers);
       }
     } catch (e) {
       print('❌ getBundleOffers error: $e');
-
       yield Left(
         ServerFailure(
           errMessage: e.toString().replaceAll('Exception: ', ''),

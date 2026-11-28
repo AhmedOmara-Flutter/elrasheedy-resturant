@@ -176,7 +176,7 @@ class _PlateCard extends StatelessWidget {
                   border: Border.all(
                     color: muted
                         ? AppColor.divider.withValues(alpha: .6)
-                        : AppColor.accentColor.withValues(alpha: .40),
+                        :AppColor.divider.withOpacity(.25),
                     width: 1.2,
                   ),
                   boxShadow: [
@@ -499,7 +499,7 @@ class _DiscountSeal extends StatelessWidget {
       height: 40.r,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: _gold,
+        color: AppColor.red,
         border: Border.all(color: AppColor.white, width: 2),
         boxShadow: [
           BoxShadow(
@@ -515,7 +515,7 @@ class _DiscountSeal extends StatelessWidget {
           Text(
             '%$percent',
             style: StyleManager.font12Weight500.copyWith(
-              color: AppColor.mainColor,
+              color: AppColor.white,
               fontSize: 12.sp,
               fontWeight: FontWeight.w900,
               height: 1,
@@ -524,7 +524,7 @@ class _DiscountSeal extends StatelessWidget {
           Text(
             'خصم',
             style: StyleManager.font12Weight500.copyWith(
-              color: AppColor.mainColor,
+              color: AppColor.white,
               fontSize: 8.sp,
               fontWeight: FontWeight.w800,
               height: 1.1,

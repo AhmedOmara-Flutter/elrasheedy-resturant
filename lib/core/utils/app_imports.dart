@@ -37,7 +37,6 @@ export 'package:elrasheedy_market/features/auth/presentation/register/presentati
 export 'package:elrasheedy_market/features/main/presentation/view/main_view.dart';
 export 'package:elrasheedy_market/features/onboarding/data/models.dart';
 export 'package:elrasheedy_market/features/onboarding/presentation/view/onboarding_view.dart';
-export 'package:elrasheedy_market/features/onboarding/presentation/widgets/onboarding_background.dart';
 export 'package:elrasheedy_market/features/onboarding/presentation/widgets/onboarding_content.dart';
 export 'package:elrasheedy_market/features/onboarding/presentation/widgets/onboarding_description.dart';
 export 'package:elrasheedy_market/features/onboarding/presentation/widgets/onboarding_image.dart';

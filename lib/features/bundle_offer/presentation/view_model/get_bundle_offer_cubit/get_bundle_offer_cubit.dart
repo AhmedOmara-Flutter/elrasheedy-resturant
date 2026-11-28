@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
 
@@ -9,8 +8,7 @@ import '../../../domain/repos/bundle_offer_repo.dart';
 part 'get_bundle_offer_state.dart';
 
 class GetBundleOfferCubit extends Cubit<GetBundleOfferState> {
-  GetBundleOfferCubit(this._bundleOfferRepo)
-      : super(GetBundleOfferInitial());
+  GetBundleOfferCubit(this._bundleOfferRepo) : super(GetBundleOfferInitial());
 
   final BundleOfferRepo _bundleOfferRepo;
 
@@ -18,32 +16,32 @@ class GetBundleOfferCubit extends Cubit<GetBundleOfferState> {
   StreamSubscription? _subscription;
 
   void getBundleOffers() {
-    emit(GetBundleOfferLoading());
+    if (isClosed) return;
 
     _subscription?.cancel();
+    emit(GetBundleOfferLoading());
 
     _subscription = _bundleOfferRepo.getBundleOffers().listen(
           (result) {
+        if (isClosed) return;
         result.fold(
               (failure) {
-            emit(
-              GetBundleOfferFailure(
-                failure.errMessage,
-              ),
-            );
+            bundleOffers = [];
+            emit(GetBundleOfferFailure(failure.errMessage));
           },
               (offers) {
             final sortedOffers = [...offers]
-              ..sort(
-                    (a, b) => b.createdAt.compareTo(a.createdAt),
-              );
-            bundleOffers = sortedOffers;
+              ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-            emit(
-              GetBundleOfferSuccess(sortedOffers),
-            );
+            bundleOffers = sortedOffers;
+            emit(GetBundleOfferSuccess(sortedOffers));
           },
         );
+      },
+      onError: (e) {
+        if (isClosed) return;
+        bundleOffers = [];
+        emit(GetBundleOfferFailure(e.toString()));
       },
     );
   }

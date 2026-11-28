@@ -2,7 +2,7 @@ import 'package:elrasheedy_market/core/utils/app_imports.dart';
 
 class ThemeManager {
   static ThemeData darkTheme = ThemeData(
-    scaffoldBackgroundColor: AppColor.background,
+    scaffoldBackgroundColor: AppColor.transparent,
 
     ///appBar
     appBarTheme: AppBarTheme(

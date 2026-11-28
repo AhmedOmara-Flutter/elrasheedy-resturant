@@ -30,7 +30,6 @@ class _EditProfileViewBodyState extends State<EditProfileViewBody> {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<ProfileCubit>();
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

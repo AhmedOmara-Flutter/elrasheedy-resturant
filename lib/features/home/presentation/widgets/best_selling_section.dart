@@ -14,7 +14,7 @@ class BestSellingSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 20.h),
+      padding: EdgeInsets.fromLTRB(20.w, 0.h, 20.w, 20.h),
       child: Row(
         children: [
           // نجمة ذهبية (بدل إيموجي ⭐ عشان تبان واحدة على كل الأجهزة)

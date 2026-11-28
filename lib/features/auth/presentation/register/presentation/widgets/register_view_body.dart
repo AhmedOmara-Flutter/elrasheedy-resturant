@@ -10,27 +10,29 @@ class RegisterViewBody extends StatefulWidget {
 class _RegisterViewBodyState extends State<RegisterViewBody>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  late Animation<double> _headerAnim;
   late Animation<double> _formAnim;
   late Animation<double> _footerAnim;
 
   @override
   void initState() {
     super.initState();
-
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
+    );
+    _headerAnim = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.0, 0.4, curve: Curves.easeOut),
     );
     _formAnim = CurvedAnimation(
       parent: _controller,
       curve: const Interval(0.3, 0.7, curve: Curves.easeOut),
     );
-
     _footerAnim = CurvedAnimation(
       parent: _controller,
       curve: const Interval(0.6, 1.0, curve: Curves.easeOut),
     );
-
     _controller.forward();
   }
 
@@ -62,39 +64,90 @@ class _RegisterViewBodyState extends State<RegisterViewBody>
 
   @override
   Widget build(BuildContext context) {
-    return CustomScrollView(
-      slivers: [
-        SliverToBoxAdapter(
-          child: Column(
-            children: [
-              const InfoActionRow(text: '', showBack: true, bottomPadding: 0),
-              Padding(
-                padding:  EdgeInsets.symmetric(horizontal: 20.w),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(height: 300.h),
-
-                    _buildAnimated(
-                      animation: _formAnim,
-                      child: const RegisterForm(),
-                    ),
-
-                    SizedBox(height: 32.h),
-
-                    _buildAnimated(
-                      animation: _footerAnim,
-                      child: const CustomAuthFooter(),
-                    ),
-
-                    SizedBox(height: 45.h),
-                  ],
+    return SafeArea(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            physics: const BouncingScrollPhysics(),
+            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight - 32.h,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _buildAnimated(
+                        animation: _headerAnim,
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 200.w,
+                              height: 200.w,
+                              padding: EdgeInsets.all(14.w),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.white, // لون خلفية الصورة
+                                border: Border.all(color: AppColor.accentColor, width: 2),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColor.accentColor.withValues(alpha: .25),
+                                    blurRadius: 18,
+                                    offset: const Offset(0, 6),
+                                  ),
+                                ],
+                              ),
+                              child: ClipOval(
+                                child: Image.asset(
+                                  Assets.assets.images.rashedy.path,
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                            ),
+                            SizedBox(height: 24.h),
+                            Text(
+                              "يلا نبدأ 🚀",
+                              textAlign: TextAlign.center,
+                              style: StyleManager.font19Weight700,
+                            ),
+                            SizedBox(height: 8.h),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 16.w),
+                              child: Text(
+                                "أنشئ حسابك في ثواني واطلب أحلى الكريبات والبيتزا",
+                                textAlign: TextAlign.center,
+                                style: StyleManager.font13Weight600.copyWith(
+                                  color: AppColor.border,
+                                  height: 1.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: 28.h),
+                      _buildAnimated(
+                        animation: _formAnim,
+                        child: const RegisterForm(),
+                      ),
+                      SizedBox(height: 28.h),
+                      _buildAnimated(
+                        animation: _footerAnim,
+                        child: const CustomAuthFooter(),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ],
-          ),
-        )
-      ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

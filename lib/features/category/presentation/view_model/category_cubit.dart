@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
 
-import '../../data/repos/category_repo.dart';
+import '../../domain/repos/category_repo.dart';
 import '../../domain/entities/category_entity.dart';
 
 part 'category_state.dart';
@@ -21,18 +21,19 @@ class CategoryCubit extends Cubit<CategoryState> {
     print('🚀 CategoryCubit.getCategories() تم استدعاؤها');
 
     if (isClosed) return;
-    emit(CategoryGetLoading());
+
     _categoriesSubscription?.cancel();
+    emit(CategoryGetLoading());
 
     _categoriesSubscription = _categoryRepo.getCategoriesStream().listen(
-      (categories) {
+          (data) {
         if (isClosed) return;
-        this.categories = categories;
-        emit(CategoryGetSuccess(categories: categories));
+        categories = data;
+        emit(CategoryGetSuccess(categories: data));
       },
       onError: (error) {
         if (isClosed) return;
-
+        categories = [];
         emit(CategoryGetError(message: error.toString()));
       },
     );

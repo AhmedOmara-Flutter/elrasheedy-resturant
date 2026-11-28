@@ -46,6 +46,9 @@ class $AssetsImagesGen {
     'assets/images/deliveryTruck.svg',
   );
   final SvgGenImage edit = const SvgGenImage('assets/images/edit.svg');
+  final AssetGenImage elrashedyLogo = const AssetGenImage(
+    'assets/images/elrashedy_logo.png',
+  );
   final SvgGenImage emptyWallet = const SvgGenImage(
     'assets/images/empty-wallet.svg',
   );
@@ -57,18 +60,15 @@ class $AssetsImagesGen {
     'assets/images/info-circle.svg',
   );
   final SvgGenImage location = const SvgGenImage('assets/images/location.svg');
-  final AssetGenImage loginRegisterBg = const AssetGenImage(
-    'assets/images/login&register_bg.png',
-  );
   final AssetGenImage me = const AssetGenImage('assets/images/me.png');
   final AssetGenImage message = const AssetGenImage(
     'assets/images/message.png',
   );
-  final AssetGenImage onboardingLogo = const AssetGenImage(
-    'assets/images/onboarding_logo.png',
+  final AssetGenImage onboarding1 = const AssetGenImage(
+    'assets/images/onboarding1.png',
   );
-  final AssetGenImage onboardingLogo2 = const AssetGenImage(
-    'assets/images/onboarding_logo2.png',
+  final AssetGenImage onboarding2 = const AssetGenImage(
+    'assets/images/onboarding2.png',
   );
   final SvgGenImage openPackage = const SvgGenImage(
     'assets/images/openPackage.svg',

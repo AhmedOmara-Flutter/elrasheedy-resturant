@@ -1,6 +1,6 @@
 import 'package:elrasheedy_market/core/utils/app_imports.dart';
 
-class CustomTextFormField extends StatelessWidget {
+class CustomTextFormField extends StatefulWidget {
   final TextEditingController? controller;
   final TextInputType? keyboardType;
   final void Function(String?)? onSaved;
@@ -29,164 +29,142 @@ class CustomTextFormField extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+  State<CustomTextFormField> createState() => _CustomTextFormFieldState();
+}
 
-    // لون بني فاتح وهادي للـ TextField
-    final Color fieldColor = Color.alphaBlend(
-      AppColor.white.withOpacity(0.35),
-      AppColor.backgroundDark,
+class _CustomTextFormFieldState extends State<CustomTextFormField> {
+  bool _focused = false;
+
+  OutlineInputBorder _border(Color color, double width) {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16.r),
+      borderSide: BorderSide(color: color, width: width),
     );
+  }
 
+  @override
+  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // ==============================
         // Label
-        // ==============================
-        if (label != null) ...[
-          Text(
-            label!,
-            style: textTheme.titleMedium?.copyWith(
-              color: AppColor.textPrimary,
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w700,
+        if (widget.label != null) ...[
+          Padding(
+            padding: EdgeInsetsDirectional.only(start: 4.w),
+            child: Text(
+              widget.label!,
+              style: StyleManager.font14Weight600.copyWith(
+                color: AppColor.textPrimary,
+              ),
             ),
           ),
           SizedBox(height: 8.h),
         ],
 
-        // ==============================
-        // Text Selection Theme
-        // ==============================
-        TextSelectionTheme(
-          data: TextSelectionThemeData(
-            // لون تحديد النص
-            selectionColor: AppColor.accentColor.withOpacity(0.35),
-
-            // لون الـ Cursor
-            cursorColor: AppColor.accentColor,
-
-            // لون الـ Selection Handles
-            selectionHandleColor: AppColor.accentColor,
-          ),
-
-          child: TextFormField(
-            controller: controller,
-            keyboardType: keyboardType,
-            validator: validator,
-            autovalidateMode: autoValidateMode,
-            onSaved: onSaved,
-            readOnly: readOnly,
-
-            style: textTheme.titleMedium?.copyWith(
-              color: AppColor.textPrimary,
-              fontSize: 17.sp,
-              fontWeight: FontWeight.w600,
+        // الحقل
+        Focus(
+          canRequestFocus: false,
+          onFocusChange: (value) => setState(() => _focused = value),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOut,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16.r),
+              boxShadow: [
+                BoxShadow(
+                  color: _focused
+                      ? AppColor.accentColor.withValues(alpha: .25)
+                      : AppColor.mainColor.withValues(alpha: .06),
+                  blurRadius: _focused ? 18 : 10,
+                  offset: Offset(0, _focused ? 6 : 3),
+                ),
+              ],
             ),
-
-            decoration: InputDecoration(
-              // ==========================
-              // Hint
-              // ==========================
-              hintText: hintText,
-
-              hintStyle: textTheme.titleMedium?.copyWith(
-                color: AppColor.textSecondary.withOpacity(0.75),
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w400,
+            child: TextSelectionTheme(
+              data: TextSelectionThemeData(
+                selectionColor: AppColor.accentColor.withValues(alpha: .35),
+                cursorColor: AppColor.accentColor,
+                selectionHandleColor: AppColor.accentColor,
               ),
+              child: TextFormField(
+                controller: widget.controller,
+                keyboardType: widget.keyboardType,
+                validator: widget.validator,
+                autovalidateMode: widget.autoValidateMode,
+                onSaved: widget.onSaved,
+                readOnly: widget.readOnly,
+                cursorWidth: 1.8,
+                style: StyleManager.font15Weight700.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+                decoration: InputDecoration(
+                  hintText: widget.hintText,
+                  hintStyle: StyleManager.font13Weight400.copyWith(
+                    color: AppColor.textSecondary.withValues(alpha: .6),
+                  ),
 
-              // ==========================
-              // Background
-              // ==========================
-              filled: true,
-              fillColor: fieldColor,
+                  filled: true,
+                  fillColor: AppColor.cardLight,
 
-              // ==========================
-              // Prefix
-              // ==========================
-              prefixIcon: prefixIcon == null
-                  ? null
-                  : Icon(
-                prefixIcon,
-                color: AppColor.secondaryColor,
-                size: 24.sp,
-              ),
+                  // الأيقونة الأمامية جوه مربع دهبي ناعم
+                  prefixIcon: widget.prefixIcon == null
+                      ? null
+                      : Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: 10.w,
+                      end: 8.w,
+                    ),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      width: 34.w,
+                      height: 34.w,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10.r),
+                        color: AppColor.accentColor.withValues(
+                          alpha: _focused ? .22 : .12,
+                        ),
+                      ),
+                      child: Icon(
+                        widget.prefixIcon,
+                        size: 18.w,
+                        color: _focused
+                            ? AppColor.accentColor
+                            : AppColor.secondaryColor,
+                      ),
+                    ),
+                  ),
+                  prefixIconConstraints: const BoxConstraints(),
 
-              // ==========================
-              // Suffix
-              // ==========================
-              suffixIcon: suffixIcon == null
-                  ? null
-                  : IconButton(
-                onPressed: onSuffixPressed,
-                icon: Icon(
-                  suffixIcon,
-                  color: AppColor.secondaryColor,
-                  size: 24.sp,
+                  suffixIcon: widget.suffixIcon == null
+                      ? null
+                      : IconButton(
+                    onPressed: widget.onSuffixPressed,
+                    icon: Icon(
+                      widget.suffixIcon,
+                      size: 20.w,
+                      color: AppColor.secondaryColor,
+                    ),
+                  ),
+
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 15.h,
+                  ),
+
+                  // الحدود
+                  border: _border(AppColor.divider, 1),
+                  enabledBorder: _border(AppColor.divider, 1),
+                  focusedBorder: _border(AppColor.accentColor, 1.5),
+                  errorBorder: _border(AppColor.red, 1.2),
+                  focusedErrorBorder: _border(AppColor.red, 1.6),
+
+                  errorStyle: StyleManager.font12Weight500.copyWith(
+                    color: AppColor.red,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  errorMaxLines: 2,
                 ),
               ),
-
-              // ==========================
-              // Padding / Height
-              // ==========================
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 18.w,
-                vertical: 20.h,
-              ),
-
-              // ==========================
-              // Normal Border
-              // ==========================
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16.r),
-                borderSide: BorderSide(
-                  color: AppColor.border.withOpacity(0.55),
-                  width: 1,
-                ),
-              ),
-
-              // ==========================
-              // Focus Border
-              // ==========================
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16.r),
-                borderSide: const BorderSide(
-                  color: AppColor.accentColor,
-                  width: 1.8,
-                ),
-              ),
-
-              // ==========================
-              // Error Border
-              // ==========================
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16.r),
-                borderSide: const BorderSide(
-                  color: AppColor.red,
-                  width: 1.2,
-                ),
-              ),
-
-              focusedErrorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16.r),
-                borderSide: const BorderSide(
-                  color: AppColor.red,
-                  width: 1.8,
-                ),
-              ),
-
-              // ==========================
-              // Error Text
-              // ==========================
-              errorStyle: textTheme.bodySmall?.copyWith(
-                color: AppColor.red,
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w600,
-              ),
-
-              errorMaxLines: 2,
             ),
           ),
         ),

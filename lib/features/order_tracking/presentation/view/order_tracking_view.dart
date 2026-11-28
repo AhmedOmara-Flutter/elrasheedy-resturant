@@ -1,5 +1,6 @@
 import '../../../../core/entities/order_entity.dart';
 import '../../../../core/utils/app_imports.dart';
+import '../../../../core/widgets/restaurant_background.dart';
 import '../widgets/order_tracking_view_body.dart';
 
 class OrderTrackingView extends StatelessWidget {
@@ -9,8 +10,11 @@ class OrderTrackingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: OrderTrackingViewBody(orderEntity: orderEntity),
+    return RestaurantBackground(
+      child: Scaffold(
+        backgroundColor: AppColor.transparent,
+        body: OrderTrackingViewBody(orderEntity: orderEntity),
+      ),
     );
   }
 }

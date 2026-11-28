@@ -19,31 +19,40 @@ class OfferCubit extends Cubit<OfferState> {
 
 
   void getOffers() {
+    _offerStreamSubscription?.cancel(); // 👈 مهم
     emit(GetOffersLoading());
-    _offerStreamSubscription = _offerRepo.getOffers().listen((result) {
-      result.fold(
-            (failure) {
-          emit(GetOffersFailure(failure.errMessage));
-        },
-            (offers) {
-          this.offers = offers;
-          offersMap = {};
-          for (var offer in offers) {
-            offersMap[offer.productId] = offer;
-          }
-          if (offers.any((offer) => offer.isExpired)) {
-             _productRepo.deleteCollection('carts');
-          }
 
-          if (offers.isEmpty) {
-            emit(GetOffersEmpty());
-          } else {
-            emit(GetOffersSuccess(offers, offersMap));
-          }
-        },
-      );
-    });  }
+    _offerStreamSubscription = _offerRepo.getOffers().listen(
+          (result) {
+        result.fold(
+              (failure) {
+            offers = [];
+            offersMap = {};
+            emit(GetOffersFailure(failure.errMessage));
+          },
+              (data) {
+            offers = data;
+            offersMap = {for (var o in data) o.productId: o};
 
+            if (data.any((o) => o.isExpired)) {
+              _productRepo.deleteCollection('carts');
+            }
+
+            if (data.isEmpty) {
+              emit(GetOffersEmpty());
+            } else {
+              emit(GetOffersSuccess(data, offersMap));
+            }
+          },
+        );
+      },
+      onError: (e) {
+        offers = [];
+        offersMap = {};
+        emit(GetOffersEmpty()); // أو Failure حسب رغبتك
+      },
+    );
+  }
   Future<void> deleteOffer(String offerId) async {
     emit(DeleteOfferLoading());
     final result = await _offerRepo.deleteOffer(offerId);

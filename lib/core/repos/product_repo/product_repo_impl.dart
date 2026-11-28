@@ -23,31 +23,30 @@ class ProductRepoImpl implements ProductRepo {
       )) {
         print('📡 CACHE VERSION STREAM TRIGGERED');
 
+        // مفيش document للـ versions → مفيش منتجات
         if (data == null) {
           print('⚠️ CACHE VERSION DATA IS NULL');
+          yield const Right(<ProductEntity>[]);
           continue;
         }
 
         final versionData = Map<String, dynamic>.from(data as Map);
 
-        final int? firebaseVersion = (versionData['productsVersion'] as num?)
-            ?.toInt();
+        final int? firebaseVersion =
+        (versionData['productsVersion'] as num?)?.toInt();
 
         print('🔥 FIRESTORE PRODUCTS VERSION: $firebaseVersion');
         print('💾 LOCAL CACHE VERSION: ${_productCache.version}');
 
+        // مفيش version → مفيش منتجات
         if (firebaseVersion == null) {
           print('⚠️ PRODUCTS VERSION IS NULL');
+          yield const Right(<ProductEntity>[]);
           continue;
         }
 
         if (_productCache.hasData && _productCache.version == firebaseVersion) {
           print('🟢 PRODUCTS FROM CACHE');
-          print(
-            '📦 CACHED PRODUCTS COUNT: '
-            '${_productCache.products!.length}',
-          );
-
           yield Right(_productCache.products!);
           continue;
         }
@@ -66,7 +65,6 @@ class ProductRepoImpl implements ProductRepo {
       );
     }
   }
-
   Future<List<ProductEntity>> _loadProducts(int version) async {
     try {
       print('🔴 CACHE MISS - READING PRODUCTS FROM FIRESTORE');

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:elrasheedy_market/core/utils/app_imports.dart';
 
 class CustomReviewFieldSection extends StatelessWidget {
@@ -20,125 +21,130 @@ class CustomReviewFieldSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    final Color fieldColor = Color.alphaBlend(
-      AppColor.white.withOpacity(0.35),
-      AppColor.backgroundDark,
-    );
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return SliverToBoxAdapter(
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 10.w),
-        child: TextSelectionTheme(
-          data: TextSelectionThemeData(
-            selectionColor: AppColor.accentColor.withOpacity(0.35),
-            cursorColor: AppColor.accentColor,
-            selectionHandleColor: AppColor.accentColor,
-          ),
-          child: TextFormField(
-            controller: controller,
-            onChanged: onChanged,
-            validator: validator,
-            autovalidateMode: autoValidateMode,
-
-            style: textTheme.titleMedium?.copyWith(
-              color: AppColor.textPrimary,
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w600,
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+        child: Row(
+          children: [
+            // ===== صورة العميل =====
+            Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColor.black.withValues(alpha: .12),
+                    blurRadius: 10.r,
+                    offset: Offset(0, 4.h),
+                  ),
+                ],
+              ),
+              child: CircleAvatar(
+                radius: 20.r,
+                backgroundImage:
+                AssetImage(Assets.assets.images.customer.path),
+              ),
             ),
 
-            decoration: InputDecoration(
-              hintText: 'اكتب التعليق..',
+            SizedBox(width: 10.w),
 
-              hintStyle: textTheme.titleMedium?.copyWith(
-                color: AppColor.textSecondary.withOpacity(0.75),
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w400,
-              ),
-
-              filled: true,
-              fillColor: fieldColor,
-
-              prefixIcon: Container(
-                margin: EdgeInsets.symmetric(vertical: 5.h, horizontal: 10.w),
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: AppColor.border.withOpacity(0.65),
-                      width: 1.8.w,
+            // ===== الحقل =====
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: AppColor.cardLight,
+                  borderRadius: BorderRadius.circular(22.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColor.black.withValues(alpha: .08),
+                      blurRadius: 12.r,
+                      offset: Offset(0, 5.h),
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColor.black.withOpacity(.10),
-                        blurRadius: 10.r,
-                        offset: Offset(0, 4.h),
-                      ),
-                    ],
+                  ],
+                ),
+                child: TextSelectionTheme(
+                  data: TextSelectionThemeData(
+                    selectionColor:
+                    AppColor.secondaryColor.withValues(alpha: .30),
+                    cursorColor: AppColor.mainColor,
+                    selectionHandleColor: AppColor.mainColor,
                   ),
-                  child: ClipOval(
-                    child: Image.asset(
-                      Assets.assets.images.customer.path,
-                      width: 40.w,
-                      height: 40.h,
-                      fit: BoxFit.cover,
+                  child: TextFormField(
+                    controller: controller,
+                    onChanged: onChanged,
+                    validator: validator,
+                    autovalidateMode: autoValidateMode,
+                    minLines: 1,
+                    maxLines: 4,
+                    style: StyleManager.font15Weight700.copyWith(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w600,
+                      height: 1.5,
+                    ),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      hintText: 'شاركنا رأيك في الأكل...',
+                      hintStyle: StyleManager.font13Weight400,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 18.w,
+                        vertical: 13.h,
+                      ),
+                      errorMaxLines: 2,
+                      errorStyle: StyleManager.font11Weight400.copyWith(
+                        color: AppColor.red,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
               ),
+            ),
 
-              suffixIcon: isTyped
-                  ? IconButton(
-                      onPressed: onSuffixPressed,
-                      icon: Icon(
+            // ===== زرار الإرسال =====
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              child: isTyped
+                  ? Padding(
+                padding: EdgeInsetsDirectional.only(start: 8.w),
+                child: GestureDetector(
+                  onTap: onSuffixPressed,
+                  child: Container(
+                    width: 44.w,
+                    height: 44.w,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColor.mainColor,
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColor.mainColor
+                              .withValues(alpha: .35),
+                          blurRadius: 10.r,
+                          offset: Offset(0, 4.h),
+                        ),
+                      ],
+                    ),
+                    child: Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.rotationY(isRtl ? math.pi : 0),
+                      child: Icon(
                         Icons.send_rounded,
-                        color: AppColor.accentColor,
-                        size: 22.sp,
+                        size: 19.sp,
+                        color: AppColor.white,
                       ),
-                    )
-                  : null,
-
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 18.w,
-                vertical: 20.h,
-              ),
-
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16.r),
-                borderSide: BorderSide(
-                  color: AppColor.border.withOpacity(0.55),
-                  width: 1,
+                    ),
+                  ),
                 ),
-              ),
-
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16.r),
-                borderSide: const BorderSide(
-                  color: AppColor.accentColor,
-                  width: 1.8,
-                ),
-              ),
-
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16.r),
-                borderSide: const BorderSide(color: AppColor.red, width: 1.2),
-              ),
-
-              focusedErrorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16.r),
-                borderSide: const BorderSide(color: AppColor.red, width: 1.8),
-              ),
-
-              errorStyle: textTheme.bodySmall?.copyWith(
-                color: AppColor.red,
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w600,
-              ),
-
-              errorMaxLines: 2,
+              )
+                  : const SizedBox.shrink(),
             ),
-          ),
+          ],
         ),
       ),
     );

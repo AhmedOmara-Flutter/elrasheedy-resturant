@@ -19,22 +19,26 @@ class _OfferCarouselListState extends State<OfferCarouselList> {
   Widget build(BuildContext context) {
     return BlocBuilder<OfferCubit, OfferState>(
       builder: (context, state) {
-        if (state is GetOffersLoading)
+        // تحميل: اعرض الـ skeleton
+        if (state is GetOffersLoading) {
           return _buildLoading();
+        }
 
-
-        if (state is GetOffersFailure) {
-          return Center(
-            child: Text(state.errMessage, style: TextStyle(fontSize: 14.sp)),
-          );
+        // مفيش عروض أو حصل خطأ: اخفي القسم كله
+        if (state is GetOffersEmpty || state is GetOffersFailure) {
+          return const SizedBox.shrink();
         }
 
         if (state is GetOffersSuccess) {
           final offers = state.offers.where((e) => e.isActive).toList();
 
+          // مفيش عروض مفعّلة: اخفي القسم كله
           if (offers.isEmpty) {
             return const SizedBox.shrink();
           }
+
+          // حماية لو عدد العروض قل وcurrentIndex بقى أكبر منه
+          final safeIndex = currentIndex >= offers.length ? 0 : currentIndex;
 
           return Column(
             children: [
@@ -43,7 +47,9 @@ class _OfferCarouselListState extends State<OfferCarouselList> {
                 itemCount: offers.length,
                 itemBuilder: (context, index, realIndex) {
                   return Padding(
-                    padding: EdgeInsets.symmetric(horizontal:Constants.screenHorizontal-10.w),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: Constants.screenHorizontal - 10.w,
+                    ),
                     child: OfferCarouselItem(offer: offers[index]),
                   );
                 },
@@ -51,7 +57,7 @@ class _OfferCarouselListState extends State<OfferCarouselList> {
               ),
               SizedBox(height: 5.h),
               AnimatedSmoothIndicator(
-                activeIndex: currentIndex,
+                activeIndex: safeIndex,
                 count: offers.length,
                 effect: ExpandingDotsEffect(
                   activeDotColor: AppColor.mainColor,
@@ -62,11 +68,13 @@ class _OfferCarouselListState extends State<OfferCarouselList> {
                   expansionFactor: 3,
                   radius: 10.r,
                 ),
-              ),              SizedBox(height: 12.h),
+              ),
+              SizedBox(height: 12.h),
             ],
           );
         }
 
+        // أي حالة تانية (Initial, Delete...): اخفي
         return const SizedBox.shrink();
       },
     );
@@ -80,15 +88,15 @@ class _OfferCarouselListState extends State<OfferCarouselList> {
           itemCount: 3,
           itemBuilder: (context, index, realIndex) {
             return Padding(
-              padding: EdgeInsets.symmetric(horizontal:Constants.screenHorizontal-10.w),
+              padding: EdgeInsets.symmetric(
+                horizontal: Constants.screenHorizontal - 10.w,
+              ),
               child: SkeletonizerOfferItem(),
             );
           },
           options: _carouselOptions(),
         ),
-
         SizedBox(height: 5.h),
-
         AnimatedSmoothIndicator(
           activeIndex: currentIndex,
           count: 3,
@@ -99,7 +107,6 @@ class _OfferCarouselListState extends State<OfferCarouselList> {
             dotWidth: 8.r,
           ),
         ),
-
         SizedBox(height: 12.h),
       ],
     );
@@ -120,6 +127,7 @@ class _OfferCarouselListState extends State<OfferCarouselList> {
       clipBehavior: Clip.none,
       scrollPhysics: const BouncingScrollPhysics(),
       onPageChanged: (index, reason) {
+        if (!mounted) return;
         setState(() {
           currentIndex = index;
         });

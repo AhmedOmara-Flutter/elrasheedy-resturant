@@ -3,9 +3,9 @@ import 'package:dartz/dartz.dart';
 import '../../../../../core/cache/category_cache.dart';
 import '../../../../../core/errors/failure.dart';
 import '../../../../../core/services/database_services.dart';
-import '../../data/models/category_model.dart';
-import '../../data/repos/category_repo.dart';
-import '../entities/category_entity.dart';
+import '../models/category_model.dart';
+import '../../domain/repos/category_repo.dart';
+import '../../domain/entities/category_entity.dart';
 
 class CategoryRepoImpl implements CategoryRepo {
   final DatabaseServices _databaseServices;
@@ -26,8 +26,10 @@ class CategoryRepoImpl implements CategoryRepo {
       )) {
         print('📡 CATEGORY VERSION STREAM TRIGGERED');
 
+        // مفيش document للـ versions → مفيش تصنيفات
         if (data == null) {
           print('⚠️ CATEGORY VERSION DATA IS NULL');
+          yield const <CategoryEntity>[];
           continue;
         }
 
@@ -39,37 +41,30 @@ class CategoryRepoImpl implements CategoryRepo {
         print('🔥 FIRESTORE CATEGORIES VERSION: $firebaseVersion');
         print('💾 LOCAL CATEGORY CACHE VERSION: ${_categoryCache.version}');
 
+        // مفيش version للتصنيفات → مفيش تصنيفات
         if (firebaseVersion == null) {
           print('⚠️ CATEGORIES VERSION IS NULL');
+          yield const <CategoryEntity>[];
           continue;
         }
 
         if (_categoryCache.hasData &&
             _categoryCache.version == firebaseVersion) {
           print('🟢 CATEGORIES FROM CACHE');
-          print(
-            '📦 CACHED CATEGORIES COUNT: '
-                '${_categoryCache.categories!.length}',
-          );
-
           yield _categoryCache.categories!;
           continue;
         }
-
         print('🟡 CATEGORY CACHE MISS');
 
         final categories = await (_categoriesLoading ??= _loadCategories(
           firebaseVersion,
         ));
 
-        print('✅ CATEGORIES LOADED');
-        print('📦 CATEGORIES COUNT: ${categories.length}');
-
+        print('✅ CATEGORIES LOADED: ${categories.length}');
         yield categories;
       }
     } catch (e) {
       print('❌ getCategoriesStream error: $e');
-
       throw Exception(e.toString());
     }
   }

@@ -1,3 +1,4 @@
+import 'package:elrasheedy_market/core/widgets/empty_widget.dart';
 import 'package:elrasheedy_market/features/product/presentation/widgets/product_size_widget.dart';
 import 'package:lottie/lottie.dart';
 import '../../../../core/cubit/product_cubit/product_cubit.dart';
@@ -159,11 +160,7 @@ class _CategoryTabsState extends State<CategoryTabs>
         }
 
         if (categories.isEmpty) {
-          return  Center(
-            child:Lottie.asset(
-Assets.assets.json.empty
-            )
-          );
+          return  EmptyWidget();
         }
 
         _createTabController(categories);

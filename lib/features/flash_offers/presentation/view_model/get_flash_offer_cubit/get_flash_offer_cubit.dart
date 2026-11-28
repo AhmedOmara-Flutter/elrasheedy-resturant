@@ -6,8 +6,7 @@ import '../../../domain/entities/flash_offer_entity.dart';
 part 'get_flash_offer_state.dart';
 
 class GetFlashOfferCubit extends Cubit<GetFlashOfferState> {
-  GetFlashOfferCubit(this._flashOfferRepo)
-      : super(GetFlashOfferInitial());
+  GetFlashOfferCubit(this._flashOfferRepo) : super(GetFlashOfferInitial());
 
   final FlashOfferRepo _flashOfferRepo;
 
@@ -15,33 +14,28 @@ class GetFlashOfferCubit extends Cubit<GetFlashOfferState> {
   StreamSubscription? _subscription;
 
   void getFlashOffers() {
-    emit(GetFlashOfferLoading());
-
     _subscription?.cancel();
+    emit(GetFlashOfferLoading());
 
     _subscription = _flashOfferRepo.getFlashOffers().listen(
           (result) {
         result.fold(
               (failure) {
-            emit(
-              GetFlashOfferFailure(
-                failure.errMessage,
-              ),
-            );
+            flashOffers = [];
+            emit(GetFlashOfferFailure(failure.errMessage));
           },
               (offers) {
             final sortedOffers = [...offers]
-              ..sort(
-                    (a, b) => b.createdAt.compareTo(a.createdAt),
-              );
+              ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
             flashOffers = sortedOffers;
-
-            emit(
-              GetFlashOfferSuccess(sortedOffers),
-            );
+            emit(GetFlashOfferSuccess(sortedOffers));
           },
         );
+      },
+      onError: (e) {
+        flashOffers = [];
+        emit(GetFlashOfferFailure(e.toString()));
       },
     );
   }

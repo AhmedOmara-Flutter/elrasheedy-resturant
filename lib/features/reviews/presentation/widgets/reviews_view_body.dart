@@ -41,37 +41,44 @@ class _ReviewsViewBodyState extends State<ReviewsViewBody> {
                 },
               ),
               SliverToBoxAdapter(
-                child: CustomButton(
-                  onPressed: state is AddReviewLoading?null: () {
-                    final textValid = cubit.reviewController.text
-                        .trim()
-                        .isNotEmpty;
-                    final ratingValid = cubit.rate != 0;
+                child: Column(
+                  children: [
+                    SizedBox(height: 10.h,),
+                    CustomButton(
+                      onPressed: state is AddReviewLoading?null: () {
+                        final textValid = cubit.reviewController.text
+                            .trim()
+                            .isNotEmpty;
+                        final ratingValid = cubit.rate != 0;
 
-                    if (textValid && ratingValid) {
-                      cubit.addReview(
-                        ReviewEntity(
-                          date: DateTime.now().toString(),
-                          reviewDescription: cubit.reviewController.text,
-                          rating: cubit.rate,
-                          name: getUser().userName,
-                        ),
-                        widget.productId,
-                      );
-                      FocusScope.of(context).unfocus();
-                    } else {
-                      customShowSnakeBar(
-                        context,
-                        color: Colors.red,
-                        label: 'برجاء كتابة تعليق وتقييم المنتج',
-                      );
-                    }
-                  },
-                  child: state is AddReviewLoading ? CircularProgressIndicator(
-                    color: AppColor.white,) : Text(
-                    'اضافه تعليق',
-                    style:StyleManager.font15Weight800.copyWith(color: AppColor.white),
-                  ),
+                        if (textValid && ratingValid) {
+                          cubit.addReview(
+                            ReviewEntity(
+                              date: DateTime.now().toString(),
+                              reviewDescription: cubit.reviewController.text,
+                              rating: cubit.rate,
+                              name: getUser().userName,
+                            ),
+                            widget.productId,
+                          );
+                          FocusScope.of(context).unfocus();
+                        } else {
+                          customShowSnakeBar(
+                            context,
+                            color: Colors.red,
+                            label: 'برجاء كتابة تعليق وتقييم المنتج',
+                          );
+                        }
+                      },
+                      child: state is AddReviewLoading ? CircularProgressIndicator(
+                        color: AppColor.white,) : Text(
+                        'اضافه تعليق',
+                        style:StyleManager.font15Weight800.copyWith(color: AppColor.white),
+                      ),
+                    ),
+                    SizedBox(height: 20.h,),
+
+                  ],
                 ),
               ),
               RatingBreakdownSection(),

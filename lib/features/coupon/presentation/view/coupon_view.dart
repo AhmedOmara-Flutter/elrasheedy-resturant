@@ -1,4 +1,5 @@
 import '../../../../core/utils/app_imports.dart';
+import '../../../../core/widgets/restaurant_background.dart';
 import '../widgets/coupon_view_body.dart';
 
 class CouponView extends StatelessWidget {
@@ -6,8 +7,10 @@ class CouponView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: CouponViewBody(),
+    return RestaurantBackground(
+      child: Scaffold(
+        body: CouponViewBody(),
+      ),
     );
   }
 }

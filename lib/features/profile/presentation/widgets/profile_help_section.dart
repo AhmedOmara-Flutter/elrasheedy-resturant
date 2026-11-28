@@ -1,4 +1,3 @@
-import 'package:elrasheedy_market/features/profile/presentation/widgets/profile_option_list.dart';
 import '../../../../core/utils/app_imports.dart';
 
 class ProfileHelpSection extends StatelessWidget {
@@ -11,6 +10,8 @@ class ProfileHelpSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = AppColor.accentColor;
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w),
       child: Column(
@@ -18,51 +19,138 @@ class ProfileHelpSection extends StatelessWidget {
         children: [
           SizedBox(height: 22.h),
 
-          // عنوان القسم: نص بخط ذهبي قصير تحته
+          // العنوان
           Padding(
             padding: EdgeInsetsDirectional.only(start: 4.w),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Text('المساعدة', style: StyleManager.font16Weight700),
-                SizedBox(height: 6.h),
                 Container(
-                  width: 28.w,
-                  height: 3.h,
+                  width: 6.w,
+                  height: 6.w,
                   decoration: BoxDecoration(
-                    color: AppColor.accentColor,
-                    borderRadius: BorderRadius.circular(3.r),
+                    color: accent,
+                    shape: BoxShape.circle,
                   ),
                 ),
+                SizedBox(width: 8.w),
+                Text('المساعدة', style: StyleManager.font16Weight700),
               ],
             ),
           ),
 
-          SizedBox(height: 14.h),
+          SizedBox(height: 12.h),
 
           // الكارت
           Container(
             decoration: BoxDecoration(
               color: AppColor.cardLight,
-              borderRadius: BorderRadius.circular(20.r),
-              border: Border.all(color: AppColor.divider.withValues(alpha: .5)),
+              borderRadius: BorderRadius.circular(22.r),
+              boxShadow: [
+                BoxShadow(
+                  color: accent.withValues(alpha: .10),
+                  blurRadius: 24,
+                  offset: const Offset(0, 8),
+                ),
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: .03),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(20.r),
-              child: Column(
-                children: [
-                  ProfileOptionsList(
-                    text: 'من نحن',
-                    icon: Icons.info_outline,
-                    onTap: () => _go(context, RouteManager.aboutUs),
-                  ),
-                ],
+              borderRadius: BorderRadius.circular(22.r),
+              child: Material(
+                color: Colors.transparent,
+                child: Column(
+                  children: [
+                    _MenuTile(
+                      icon: Icons.info_outline_rounded,
+                      title: 'من نحن',
+                      onTap: () => _go(context, RouteManager.aboutUs),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
 
           SizedBox(height: 50.h),
         ],
+      ),
+    );
+  }
+}
+
+class _MenuTile extends StatelessWidget {
+  const _MenuTile({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = AppColor.accentColor;
+
+    return InkWell(
+      onTap: onTap,
+      splashColor: accent.withValues(alpha: .07),
+      highlightColor: accent.withValues(alpha: .03),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 13.h),
+        child: Row(
+          children: [
+            // الأيقونة
+            Container(
+              width: 38.w,
+              height: 38.w,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12.r),
+                gradient: LinearGradient(
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                  colors: [
+                    accent.withValues(alpha: .20),
+                    accent.withValues(alpha: .07),
+                  ],
+                ),
+              ),
+              child: Icon(icon, size: 19.w, color: accent),
+            ),
+            SizedBox(width: 14.w),
+
+            // العنوان
+            Expanded(
+              child: Text(
+                title,
+                style: StyleManager.font16Weight700.copyWith(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+
+            // السهم
+            Container(
+              width: 26.w,
+              height: 26.w,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: accent.withValues(alpha: .08),
+              ),
+              child: Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 11.w,
+                color: accent,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

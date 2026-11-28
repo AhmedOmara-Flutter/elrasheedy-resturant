@@ -15,6 +15,7 @@ import '../../../bundle_offer/presentation/view/bundle_offer_section.dart';
 import '../../../bundle_offer/presentation/view_model/get_bundle_offer_cubit/get_bundle_offer_cubit.dart';
 import '../../../bundle_offer/presentation/widgets/bundle_offer_list.dart';
 import '../../../offers/presentation/view_model/offer_cubit.dart';
+import 'categories_section.dart';
 import 'restaurant_closed_banner.dart';
 import 'best_selling_products_list.dart';
 import 'featured_products_list.dart';
@@ -41,11 +42,11 @@ class _HomeViewBodyState extends State<HomeViewBody> {
 
   @override
   Widget build(BuildContext context) {
-    final offers = context
-        .watch<OfferCubit>()
-        .offers
-        .where((e) => e.isActive)
-        .toList();
+    // الـ search field يظهر لما مفيش عروض مفعّلة وكمان مش في حالة تحميل
+    final offerState = context.watch<OfferCubit>().state;
+    final hasOffers = offerState is GetOffersLoading ||
+        (offerState is GetOffersSuccess &&
+            offerState.offers.any((e) => e.isActive));
 
     return CustomRefreshIndicator(
       onRefresh: () async {
@@ -69,10 +70,10 @@ class _HomeViewBodyState extends State<HomeViewBody> {
               children: [
                 HomeHeader(),
                 RestaurantClosedBanner(),
-                if (offers.isEmpty)
+                if (!hasOffers)
                   Column(
                     children: [
-                      SizedBox(height: 15,),
+                      SizedBox(height: 15.h),
                       CustomSearchField(
                         borderSide: BorderSide.none,
                         readOnly: true,
@@ -80,27 +81,30 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                           Navigator.pushNamed(context, RouteManager.search);
                         },
                       ),
-                      SizedBox(height: 10),
+                      SizedBox(height: 10.h),
                     ],
                   ),
                 OfferCarouselList(),
                 FeaturedProductsSection(),
                 FeaturedProductsList(),
-                SizedBox(height:20.h,),
-                if(context.watch<GetBundleOfferCubit>().bundleOffers.isNotEmpty)
+                const CategoriesSection(),
+                if (context
+                    .watch<GetBundleOfferCubit>()
+                    .bundleOffers
+                    .isNotEmpty)
                   Column(
                     children: [
                       BundleOfferSection(),
                       BundleOfferList(),
                     ],
                   ),
-                if(context.watch<GetFlashOfferCubit>().flashOffers.isNotEmpty)
+                if (context.watch<GetFlashOfferCubit>().flashOffers.isNotEmpty)
                   Column(
                     children: [
                       FlashOfferSection(),
-                      SizedBox(height: 20,),
+                      SizedBox(height: 20.h),
                       FlashOfferList(),
-                      SizedBox(height: 20,)
+                      SizedBox(height: 20.h),
                     ],
                   ),
                 BestSellingSection(),
@@ -108,7 +112,7 @@ class _HomeViewBodyState extends State<HomeViewBody> {
             ),
           ),
           BestSellingProductsList(),
-          SliverToBoxAdapter(child: SizedBox(height: 20.h))
+          SliverToBoxAdapter(child: SizedBox(height: 20.h)),
         ],
       ),
     );

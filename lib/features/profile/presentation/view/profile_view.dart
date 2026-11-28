@@ -1,3 +1,4 @@
+import 'package:elrasheedy_market/core/widgets/restaurant_background.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../../../../core/utils/app_imports.dart';
@@ -10,6 +11,7 @@ class ProfileView extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.dark,
-    child: Scaffold(body: ProfileViewBody()));
+
+    child: RestaurantBackground(child: Scaffold(body: ProfileViewBody())));
   }
 }

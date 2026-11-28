@@ -26,6 +26,9 @@ class _ResultsHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // من ٢ لـ ١٠ "نتائج"، ومن ١١ "نتيجة"
+    final label = count == 1 || count > 10 ? 'نتيجة' : 'نتائج';
+
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: const Duration(milliseconds: 400),
@@ -38,46 +41,28 @@ class _ResultsHeader extends StatelessWidget {
         ),
       ),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 18.h),
+        padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 14.h),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'نتائج البحث',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: StyleManager.font19Weight700,
-                  ),
-                  SizedBox(height: 8.h),
-                  Container(
-                    width: 36.w,
-                    height: 3.h,
-                    decoration: BoxDecoration(
-                      color: AppColor.accentColor,
-                      borderRadius: BorderRadius.circular(3.r),
-                    ),
-                  ),
-                ],
+            Text('نتائج البحث', style: StyleManager.font19Weight700),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+              decoration: BoxDecoration(
+                color: AppColor.accentColor.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(20.r),
               ),
-            ),
-            Text(
-              '$count',
-              style: StyleManager.font19Weight700.copyWith(
-                color: AppColor.accentColor,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            SizedBox(width: 6.w),
-            Padding(
-              padding: EdgeInsets.only(bottom: 2.h),
-              child: Text(
-                count == 1 ? 'نتيجة' : 'نتائج',
-                style: StyleManager.font13Weight400.copyWith(
-                  fontWeight: FontWeight.w600,
+              // العداد بيعد لحد عدد النتائج
+              child: TweenAnimationBuilder<int>(
+                tween: IntTween(begin: 0, end: count),
+                duration: const Duration(milliseconds: 600),
+                curve: Curves.easeOut,
+                builder: (context, value, _) => Text(
+                  '$value $label',
+                  style: StyleManager.font13Weight400.copyWith(
+                    color: AppColor.accentColor,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),

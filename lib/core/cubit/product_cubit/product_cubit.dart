@@ -17,36 +17,47 @@ class ProductCubit extends Cubit<ProductState> {
   void getProducts() {
     print('🚀 ProductCubit.getProducts() تم استدعاؤها');
 
+    if (isClosed) return;
+
     _productsSubscription?.cancel();
-
     emit(GetProductsLoadingState());
-    _productsSubscription= _productRepo.getProducts().listen((data) {
-      data.fold(
-            (failure) {
-          emit(GetProductsErrorState(errMessage: failure.errMessage));
-        },
-            (data) {
-          allProducts = data;
-          filteredProducts = data;
 
-          emit(GetProductsSuccessState(products: data));
-        },
-      );
-
-    }
-
+    
+    _productsSubscription = _productRepo.getProducts().listen(
+          (result) {
+        if (isClosed) return;
+        result.fold(
+              (failure) {
+            allProducts = [];
+            filteredProducts = [];
+            emit(GetProductsErrorState(errMessage: failure.errMessage));
+          },
+              (data) {
+            allProducts = data;
+            filteredProducts = data;
+            emit(GetProductsSuccessState(products: data));
+          },
+        );
+      },
+      onError: (e) {
+        if (isClosed) return;
+        allProducts = [];
+        filteredProducts = [];
+        emit(GetProductsErrorState(errMessage: e.toString()));
+      },
     );
-
   }
 
   ProductEntity? getProductById(String id) {
-    return allProducts.firstWhere(
-          (p) => p.id == id,
-    );
+    for (final p in allProducts) {
+      if (p.id == id) return p;
+    }
+    return null;
   }
 
   Future<void> increaseSellingCount(String productId) async {
     final data = await _productRepo.increaseSellingCount(productId);
+    if (isClosed) return;
     data.fold((failure) {
       emit(IncreaseSellingCountErrorState(errMessage: failure.errMessage));
     }, (_) {});
@@ -71,11 +82,7 @@ class ProductCubit extends Cubit<ProductState> {
     if (result.isEmpty) {
       emit(GetFilteredProductsEmpty());
     } else {
-      emit(
-        GetFilteredProductsSuccess(
-          filterProducts: result,
-        ),
-      );
+      emit(GetFilteredProductsSuccess(filterProducts: result));
     }
   }
 
@@ -105,8 +112,10 @@ class ProductCubit extends Cubit<ProductState> {
     try {
       await _productRepo.deleteCollection('carts');
 
+      if (isClosed) return;
       emit(DeleteCartSuccessState());
     } catch (e) {
+      if (isClosed) return;
       emit(DeleteCartErrorState(e.toString()));
     }
   }

@@ -9,8 +9,8 @@ import 'package:elrasheedy_market/features/flash_offers/data/repos/flash_offer_r
 import 'package:elrasheedy_market/features/flash_offers/domain/repos/flash_offer_repo_impl.dart';
 import 'package:elrasheedy_market/features/order_review/data/repos/order_review_repo.dart';
 import 'package:elrasheedy_market/features/order_review/domain/repos/order_review_repo_impl.dart';
-import '../../features/category/data/repos/category_repo.dart';
-import '../../features/category/domain/repos/category_repo_impl.dart';
+import '../../features/category/domain/repos/category_repo.dart';
+import '../../features/category/data/repos/category_repo_impl.dart';
 import '../../features/coupon/domain/repos/coupon_repo_impl.dart';
 import '../../features/favorite/app/repos/favorite_repo_impl.dart';
 import '../../features/favorite/domain/repos/favorite_repo.dart';

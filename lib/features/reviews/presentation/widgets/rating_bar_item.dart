@@ -13,49 +13,32 @@ class RatingBarItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 6.h),
+      padding: EdgeInsets.symmetric(vertical: 5.h),
       child: Row(
         textDirection: TextDirection.ltr,
         children: [
-          Container(
-            width: 30.w,
-            height: 30.w,
-            decoration: BoxDecoration(
-              color: AppColor.accentColor.withOpacity(0.12),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: AppColor.accentColor.withOpacity(0.25),
-              ),
-            ),
-            child: Center(
-              child: Text(
-                "$star",
-                style: Theme
-                    .of(context)
-                    .textTheme
-                    .titleSmall!
-                    .copyWith(
-                  color: AppColor.mainColor,
-                  fontWeight: FontWeight.bold,
-                ),
+          SizedBox(
+            width: 12.w,
+            child: Text(
+              '$star',
+              style: StyleManager.font12Weight500.copyWith(
+                color: AppColor.textPrimary,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
-
-          SizedBox(width: 10.w),
-
+          Icon(Icons.star_rounded, size: 13.sp, color: AppColor.accentColor),
+          SizedBox(width: 8.w),
           Expanded(
-            child: Directionality(
-              textDirection: TextDirection.ltr,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(20.r),
-                child: LinearProgressIndicator(
-                  value: value,
-                  minHeight: 10.h,
-                  backgroundColor: AppColor.border.withOpacity(0.18),
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    AppColor.accentColor,
-                  ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10.r),
+              child: LinearProgressIndicator(
+                value: value.clamp(0.0, 1.0),
+                minHeight: 7.h,
+                backgroundColor:
+                AppColor.textSecondary.withValues(alpha: .18),
+                valueColor: const AlwaysStoppedAnimation<Color>(
+                  AppColor.accentColor,
                 ),
               ),
             ),

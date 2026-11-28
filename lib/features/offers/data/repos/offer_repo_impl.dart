@@ -67,57 +67,43 @@ class OfferRepoImpl implements OfferRepo {
       )) {
         print('📡 OFFERS VERSION STREAM TRIGGERED');
 
+        // مفيش document للـ versions → مفيش عروض
         if (data == null) {
           print('⚠️ OFFERS VERSION DATA IS NULL');
+          _offerCache.clear(); // اختياري، شوف الملحوظة تحت
+          yield const Right(<OfferEntity>[]);
           continue;
         }
 
         final versionData = Map<String, dynamic>.from(data as Map);
-
         final int? firebaseVersion =
         (versionData['offersVersion'] as num?)?.toInt();
 
-        print(
-          '🔥 FIRESTORE OFFERS VERSION: $firebaseVersion',
-        );
+        print('🔥 FIRESTORE OFFERS VERSION: $firebaseVersion');
+        print('💾 LOCAL OFFERS CACHE VERSION: ${_offerCache.version}');
 
-        print(
-          '💾 LOCAL OFFERS CACHE VERSION: '
-              '${_offerCache.version}',
-        );
-
+        // مفيش version للعروض → مفيش عروض
         if (firebaseVersion == null) {
           print('⚠️ OFFERS VERSION IS NULL');
+          yield const Right(<OfferEntity>[]);
           continue;
         }
 
-        if (_offerCache.hasData &&
-            _offerCache.version == firebaseVersion) {
+        if (_offerCache.hasData && _offerCache.version == firebaseVersion) {
           print('🟢 OFFERS FROM CACHE');
-
-          print(
-            '📦 CACHED OFFERS COUNT: '
-                '${_offerCache.offers!.length}',
-          );
-
           yield Right(_offerCache.offers!);
           continue;
         }
 
         print('🟡 OFFERS CACHE MISS');
 
-        final offers = await (_offersLoading ??= _loadOffers(
-          firebaseVersion,
-        ));
+        final offers = await (_offersLoading ??= _loadOffers(firebaseVersion));
 
-        print('✅ OFFERS LOADED');
-        print('📦 OFFERS COUNT: ${offers.length}');
-
+        print('✅ OFFERS LOADED: ${offers.length}');
         yield Right(offers);
       }
     } catch (e) {
       print('❌ getOffers error: $e');
-
       yield Left(
         ServerFailure(
           errMessage: e.toString().replaceAll('Exception: ', ''),
